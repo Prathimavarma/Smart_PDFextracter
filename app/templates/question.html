@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ask Question</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    .mic-button {
+      background-color: #f44336;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    .mic-button.listening {
+      background-color: #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Ask a Question from PDF</h1>
+
+    {% if message %}
+      <p style="color:green;">{{ message }}</p>
+    {% endif %}
+
+    <form method="post" action="/ask">
+      <input type="text" id="question" name="question" placeholder="Type or speak your question..." required />
+      <button type="submit">Get Answer</button>
+      <button type="button" id="start-record" class="mic-button">🎤Speak</button>
+    </form>
+
+    {% if answer %}
+      <div class="result">
+        <h3>Question:</h3>
+        <p>{{ question }}</p>
+        <h3>Answer:</h3>
+        <p>{{ answer }}</p>
+      </div>
+    {% endif %}
+
+    <hr />
+    <form method="get" action="/">
+      <button type="submit">Upload Another PDF</button>
+    </form>
+  </div>
+
+  <script>
+    const micButton = document.getElementById("start-record");
+    const questionInput = document.getElementById("question");
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      micButton.addEventListener("click", () => {
+        recognition.start();
+        micButton.textContent = "🎤 Listening...";
+        micButton.classList.add("listening");
+      });
+
+      recognition.addEventListener("result", (event) => {
+        const transcript = event.results[0][0].transcript;
+        questionInput.value = transcript;
+        micButton.textContent = "🎤 Speak";
+        micButton.classList.remove("listening");
+      });
+
+      recognition.addEventListener("end", () => {
+        micButton.textContent = "🎤 Speak";
+        micButton.classList.remove("listening");
+      });
+    } else {
+      micButton.disabled = true;
+      micButton.textContent = "Speech not supported";
+    }
+  </script>
+</body>
+</html>
